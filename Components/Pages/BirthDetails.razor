@@ -1,0 +1,142 @@
+﻿@page "/BirthDetails"
+@using RestSharp
+@using System.Text.Json
+@using NewKundali.Components.Models
+@using TheKundali.classes
+@using NewKundali.Components.Services
+@inject FormDetails FormDetails
+
+<!-- Top Light Nav -->
+<div class="mb-1 py-1 text-light bg-secondary rounded d-flex justify-content-around align-items-center">
+    <div><span class="bg-light px-2">👤</span></div>
+    <div>📅 <span>@CurrentDate</span></div>
+    <div>⌚ <span>@CurrentTime</span></div>
+    <div>🌐</div>
+    <div><p class="mb-0">Lat: @FormDetails.selectedLat</p></div>
+    <div><p class="mb-0">Long: @FormDetails.selectedLong</p></div>
+    <div><p class="mb-0">Zone: @FormDetails.selectedZone</p></div>
+</div>
+
+<div class="p-0 m-0 pb-4">
+
+    <div class="container col-12 borders">
+
+        <h2 class=" border-bottom border-danger text-center fw-light text-dark mt-2 border-3">Birth Details</h2>
+
+        <div class="row mt-4 compact-details">
+
+            <div class="col-md-6">
+                <div>
+                    <h3 class="fw-bold mt-3 text-black text-center border-bottom border-danger border-3">Birth Details</h3>
+                    <p><b>Name</b> : @FormDetails.Name</p>
+                    <p><b>Gender</b> : @FormDetails.Gender</p>
+                    <p><b>Date Of Birth</b> : @FormDetails.DateOfBirth</p>
+                    <p><b>Day Of Birth</b> : @FormDetails.DateOfBirth / @FormDetails.MonthOfBirth / @FormDetails.YearOfBirth</p>
+                    <p><b>Time Of Birth (HR:MIN:SEC)</b> : @FormDetails.HourOfBirth : @FormDetails.MinOfBirth : @FormDetails.SecOfBirth</p>
+                    <p><b>Isht</b> : </p>
+                    <p><b>Place Of Birth</b> : @FormDetails.selectedPlace</p>
+                    <p><b>Latitude</b> : @FormDetails.selectedLat</p>
+                    <p><b>Longitude</b> : @FormDetails.selectedLong</p>
+                    <p><b>Time Zone</b> : @FormDetails.selectedTimeZone</p>
+                    <p><b>War Time Correct</b> : @FormDetails.WarTimeHour : @FormDetails.WarTimeMinute</p>
+                    <p><b>LMT Correction</b> : </p>
+                    <p><b>Local Birth Time</b> : @FormDetails.HourOfBirth : @FormDetails.MinOfBirth : @FormDetails.SecOfBirth</p>
+                    <p><b>Velanter</b> : </p>
+                    <p><b>Sidereal Time</b> : </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div>
+                    <h3 class="fw-bold mt-3 text-black text-center border-bottom border-danger border-3">Panchang Details</h3>
+                    <p><b>Karan At Birth</b> : @PanchangData.Karan_At_Birth</p>
+                    <p><b>Karan At Sunrise</b> : @PanchangData.Karan_At_Sunrise</p>
+                    <p><b>Karan Ending Time</b> : @PanchangData.Karan_Ending_Time</p>
+                    <p><b>Month</b> : @PanchangData.Month</p>
+                    <p><b>Moon At Birth</b> : @PanchangData.Moon_At_Birth</p>
+                    <p><b>Moon At Sunrise</b> : @PanchangData.Moon_At_Sunrise</p>
+                    <p><b>Nak At Birth</b> : @PanchangData.Nak_At_Birth</p>
+                    <p><b>Nak At Sunrise</b> : @PanchangData.Nak_At_Sunrise</p>
+                    <p><b>Nak Ending Time</b> : @PanchangData.Nak_Ending_Time</p>
+                    <p><b>Paksha</b> : @PanchangData.Paksha</p>
+                    <p><b>Saka Samvat</b> : @PanchangData.Saka_Samvat</p>
+                    <p><b>Sun At Birth</b> : @PanchangData.Sun_At_Birth</p>
+                    <p><b>Sun At Sunrise</b> : @PanchangData.Sun_At_Sunrise</p>
+                    <p><b>Sunrise Time</b> : @PanchangData.Sunrise_Time</p>
+                    <p><b>Tithi At Birth</b> : @PanchangData.Tithi_At_Birth</p>
+                    <p><b>Tithi At Sunrise</b> : @PanchangData.Tithi_At_Sunrise</p>
+                    <p><b>Tithi Ending Time</b> : @PanchangData.Titi_Endign_Time</p>
+                    <p><b>Vikram Samvat</b> : @PanchangData.Vikram_Samvat</p>
+                    <p><b>Yoga At Birth</b> : @PanchangData.Yoga_At_Birth</p>
+                    <p><b>Yoga At Sunrise</b> : @PanchangData.Yoga_At_Sunrise</p>
+                    <p><b>Yoga Ending Time</b> : @PanchangData.Yoga_Ending_Time</p>
+                    <p><b>Sunset Time</b> : @PanchangData.Sunset_Time</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@code {
+    private string CurrentDate = DateTime.Now.ToString("dd-MM-yyyy");
+    private string? CurrentTime;
+
+    private Panchang PanchangData = new Panchang();
+
+    protected override void OnInitialized()
+    {
+        CurrentTime = DateTime.Now.ToString("HH:mm");
+        var timer = new System.Timers.Timer(60000); 
+        timer.Elapsed += (s, e) =>
+        {
+            CurrentTime = DateTime.Now.ToString("HH:mm");
+            InvokeAsync(StateHasChanged);
+        };
+        timer.Start();
+
+         _ =Pachangedetails();
+    }
+
+    private async Task Pachangedetails()
+    {
+        var client = new RestClient(ClsAPI.starturl);
+        var request = new RestRequest(ClsAPI.panchang, Method.POST);
+        request.AddHeader("Authorization", "Bearer 400c185250cd4f80b9eeda47da3e0ba9");
+
+        var body = new
+        {
+            Date = FormDetails.DateOfBirth,
+            Month = FormDetails.MonthOfBirth,
+            Year = FormDetails.YearOfBirth,
+            Hour = FormDetails.HourOfBirth,
+            Minutes = FormDetails.MinOfBirth,
+            Seconds = FormDetails.SecOfBirth,
+            Lattitude = FormDetails.selectedLat,
+            Longitude = FormDetails.selectedLong,
+            TimeZone = FormDetails.selectedTimeZone,
+            WarTimeHour = FormDetails.WarTimeHour,
+            WarTimeMin = FormDetails.WarTimeMinute,
+            ayanmasa = FormDetails.ayanmasa,
+            truerahuketu = FormDetails.truerahuketu
+        };
+
+        request.AddJsonBody(body);
+
+        var response = await client.ExecuteAsync(request);
+
+        if (response.IsSuccessful)
+        {
+            PanchangData = JsonSerializer.Deserialize<Panchang>(response.Content, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+            StateHasChanged();
+        }
+        else
+        {
+            Console.WriteLine("Error: " + response.ErrorMessage);
+        }
+    }
+}

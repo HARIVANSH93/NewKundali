@@ -1,0 +1,64 @@
+﻿@page "/Page1"
+@using NewKundali.Components.Pages
+
+<div class="body">
+
+    <div class="navbar">
+        <div class="logo">
+            <img src="../ganesh2.png" alt="Alternate Text" />
+        </div>
+        <h1>TheKundli</h1>
+    </div>
+
+    <div class="page1">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h1>Horoscope</h1>
+            <ul>
+                <li @onclick="LoadPlanet">Planet Position</li>
+                <li @onclick="LoadBirth">Birth Details</li>
+                <li @onclick="LoadMoon">Moon Navamsa Chart</li>
+
+                <li>Sudarshan Chakra</li>
+                <li>Aspects on Planets</li>
+                <li>Maitri</li>
+                <li>Karaka, Avastha, Tara Chakra</li>
+                <li>Vimsopak Bala - Shadvarga</li>
+                <li>Shad Bala - Bhava Bala</li>
+                <li>Vimsopak Bala - Dashavarga</li>
+                <li>Shoadash Varga Table</li>
+                <li>Ashtak Varga</li>
+                <li>Sarvastha Ashtak</li>
+            </ul>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <div class="card">
+                @if (selectedComponent == "Planet")
+                {
+                    <Planet />
+                }
+                else if (selectedComponent == "Birth")
+                {
+                    <BirthDetails />
+                }
+                else if (selectedComponent == "Moon")
+                {
+                    <MoonNavamsaChart />
+                }
+            </div>
+        </div>
+
+    </div>
+    <div></div>
+</div>
+
+@code {
+    private string selectedComponent = "Planet";
+
+    private void LoadPlanet() => selectedComponent = "Planet";
+    private void LoadBirth() => selectedComponent = "Birth";
+    private void LoadMoon() => selectedComponent = "Moon";
+}

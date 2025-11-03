@@ -1,0 +1,444 @@
+﻿@page "/"
+@using NewKundali.Components.Services
+@inject FormDetails formDetails
+@inject IJSRuntime JS
+
+@using TheKundali.classes
+@using TheKundali.models
+@using Newtonsoft.Json
+@using System.Linq
+@using RestSharp
+
+<div class="body">
+    <div class="navbar">
+        <div class="logo">
+            <img src="../ganesh2.png" alt="Alternate Text" />
+        </div>
+        <h1>TheKundli</h1>
+    </div>
+
+    <div class="forms">
+
+        <div class="form-card">
+            <h1>Horoscope</h1>
+
+            <div class="fisrt-row">
+                <label>Name</label>
+                <input type="text" @bind="userName" placeholder="Enter your Name" />
+  <div class="gender">
+        <input type="radio" id="male" name="gender" value="male" />
+        <label for="male">Male</label>
+
+        <input type="radio" id="female" name="gender" value="female" />
+        <label for="female">Female</label>
+    </div>
+            </div>
+
+            <div class="second-row">
+                <label>Date of Birth</label>
+                <div class="inline-inputs">
+                    <input type="text" placeholder="@currentDay" @bind="dobDay" @oninput="() => MoveToNext(dayRef, monthRef, 2)"
+                           @ref="dayRef" />
+                    <input type="text" placeholder="@currentMonth" @bind="dobMonth" @oninput="() => MoveToNext(monthRef, yearRef, 2)"
+                           @ref="monthRef" />
+                    <input type="text" placeholder="@currentYear" @bind="dobYear" @oninput="() => MoveToNext(yearRef, hourRef, 4)"
+                           @ref="yearRef" />
+                </div>
+            </div>
+
+            <div class="third-row">
+                <label>Time of Birth</label>
+                <div class="inline-inputs">
+                    <input type="number" placeholder="Hr" @bind="birthHour" @oninput="() => MoveToNext(hourRef, minRef, 2)"
+                           @ref="hourRef" />
+                    <input type="number" placeholder="Min" @bind="birthMin" @oninput="() => MoveToNext(minRef, secRef, 2)"
+                           @ref="minRef" />
+                    <input type="number" placeholder="Sec" @bind="birthSec" @ref="secRef" />
+                </div>
+            </div>
+
+            <div class="fourth-row">
+                <label>Country</label>
+                <div style="position: relative; display: inline-block;">
+                    <select @onchange="OncountryChanged" class="form-select">
+                        <option value="">@selectedCountries</option>
+                        @foreach (var c in countries)
+                        {
+                            <option value="@c.Country">@c.Country</option>
+                        }
+                    </select>
+
+                    @if (isLloading)
+                    {
+                        <!-- Spinner next to select -->
+                        <div style="position: absolute; top: 50%; right: 2.5rem; transform: translateY(-50%);">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+
+                <div class="inline-inputs">
+                    <input type="text" placeholder="Zone" @bind="selectedZone" readonly />
+                    <input type="text" placeholder="Time Zone" @bind="selectedTimeZone" readonly />
+                </div>
+            </div>
+
+            <div class="fifth-row">
+                <div style="position: relative; display: inline-block; width: 100%;">
+                    <input class="ini"
+                          
+                           @bind="placeSearch"
+                           @bind:event="oninput"
+                           @bind:after="SearchPlaces"
+                           style="width: 55%;
+                                margin-left: 147px;
+                                padding-right: 2.5rem;
+                                font-size: 12px; " />
+
+                    @if (isLoading)
+                    {
+                        <!-- Spinner inside textbox -->
+                        <div style="position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%);">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    }
+
+                    @if (PlacesInfo != null && PlacesInfo.Count > 0)
+                    {
+                        <ul class="autocomplete-list">
+                            @foreach (var p in PlacesInfo)
+                            {
+                                <li @onclick="() => OnPlaceSelected(p)">
+                                    @p.placename
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+
+
+
+                <button>
+                    <i class="material-icons">search</i>
+                </button>
+                <input type="text" placeholder="state" @bind="selectedState" />
+            </div>
+
+            <div class="inline-inputs1">
+                <input type="text" placeholder="Lat" @bind="selectedLat" />
+                <input type="text" placeholder="Long" @bind="selectedLong" />
+            </div>
+
+            <div class="sixth-row">
+                <label>War Time Cor.</label>
+                <div class="inline-inputs">
+                    <select class="plus">
+                        <option>+</option>
+                        <option>-</option>
+                    </select>
+                    <input type="number" placeholder="Hr" @bind="hr"/>
+                    <input type="number" placeholder="Min" @bind = "min" />
+                </div>
+                <button>Auto War Time</button>
+            </div>
+
+            <div class="actions">
+                <button>New</button>
+                <button>Open</button>
+                <button>Save</button>
+                <button class="save">Save As</button>
+            </div>
+        </div>
+
+        <div class="form_2nd">
+            <h1>Settings</h1>
+
+            <div class="row_one">
+                <label>Ayanamsa</label>
+                <select>
+                    <option>Lahiri</option>
+                    <option>B.V. Ravan</option>
+                    <option>K.P.</option>
+                    <option>K.P.2</option>
+                    <option>Sayan</option>
+                    <option>Sri Sanatan</option>
+                    <option>S.P.S</option>
+                    <option>Manu</option>
+                </select>
+            </div>
+
+            <div class="row_two">
+                <label>Chart Style</label>
+                <select>
+                    <option>North</option>
+                    <option>South</option>
+                    <option>Bangla</option>
+                </select>
+            </div>
+
+            <div class="row_three">
+                <label>Rahu/Ketu</label>
+                <select>
+                    <option>true</option>
+                    <option>false</option>
+                </select>
+            </div>
+
+            <div class="row_four">
+                <label>Language</label>
+                <select>
+                    <option>English</option>
+                    <option>Hindi</option>
+                    <option>Marathi</option>
+                    <option>Punjabi</option>
+                    <option>Gujartati</option>
+                    <option>Bengali</option>
+                    <option>Kannada</option>
+                    <option>Malayalam</option>
+                    <option>Tamil</option>
+                    <option>French</option>
+                    <option>German</option>
+                    <option>Dutch</option>
+                    <option>Spanish</option>
+                </select>
+            </div>
+
+            <div class="row_five">
+                <label>Theme</label>
+                <select>
+                    <option>Blank</option>
+                    <option>BG 1</option>
+                    <option>BG 2</option>
+                    <option>BG 3</option>
+                    <option>BG 4</option>
+                </select>
+            </div>
+
+            <div class="row_six">
+                <label>Planet Colour</label>
+                <select>
+                    <option>P1</option>
+                    <option>P2</option>
+                    <option>P3</option>
+                </select>
+            </div>
+
+            <div class="row_seven">
+                <label>Border Profile</label>
+                <select>
+                    <option>D1</option>
+                    <option>D2</option>
+                    <option>D3</option>
+                </select>
+            </div>
+
+            <div class="row_eight">
+                <label>Transit Place</label>
+                <button>Transit Place</button>
+            </div>
+
+            <div class="row_nine">
+                <label>Gliyps Setting</label>
+                <button>Gliyps Setting</button>
+            </div>
+
+            <NavLink href="/Page1">
+                <button @onclick="SaveForm" class="btn">Submit &gt;&gt;</button>
+            </NavLink>
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+    private List<country> countries = new List<country>();
+    private List<places> PlacesInfo = new List<places>();
+
+    private bool isLoading = false;
+    private bool isLloading = false;
+    private string currentDay = DateTime.Now.Day.ToString("00");
+    private string currentMonth = DateTime.Now.Month.ToString("00");
+    private string currentYear = DateTime.Now.Year.ToString();
+    private string? selectedCountries = "India";
+    private string? selectedPlace = "Delhi";
+    private string ?selectedState { get; set; }
+    private string ? selectedLat { get; set; }
+    private string? selectedLong { get; set; }
+    private string? placeSearch;
+    private string? selectedZone { get; set; }
+    private string? userName;
+    private string? userGender;
+    private int? dobDay, dobMonth, dobYear;
+    private int? hr, min;
+    private int? birthHour, birthMin, birthSec;
+    private string? selectedTimeZone { get; set; }
+
+    private ElementReference dayRef;
+    private ElementReference monthRef;
+    private ElementReference yearRef;
+    private ElementReference hourRef;
+    private ElementReference minRef;
+    private ElementReference secRef;
+
+    private async Task MoveToNext(ElementReference currentRef, ElementReference nextRef, int limit)
+    {
+        var elementValue = await JS.InvokeAsync<string>("getInputValue", currentRef);
+        if (elementValue.Length >= limit)
+        {
+            await JS.InvokeVoidAsync("focusElement", nextRef);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(formDetails.Name))
+        {
+            userName = formDetails.Name;
+            userGender = formDetails.Gender;
+            dobDay = formDetails.DateOfBirth;
+            dobMonth = formDetails.MonthOfBirth;
+            dobYear = formDetails.YearOfBirth;
+            birthHour = formDetails.HourOfBirth;
+            birthMin = formDetails.MinOfBirth;
+            birthSec = formDetails.SecOfBirth;
+            selectedState = formDetails.selectedState;
+            selectedLat = formDetails.selectedLat;
+            selectedCountries = formDetails.selectedPlace;
+            selectedLong = formDetails.selectedLong;
+            selectedZone = formDetails.selectedZone;
+            selectedTimeZone = formDetails.selectedTimeZone;
+            selectedPlace = formDetails.selectedPlace;
+            selectedCountries = formDetails.selectedCountry;
+            hr = formDetails.hr;
+            min = formDetails.min;
+        }
+
+        placeSearch = selectedPlace;
+        await LoadCountriesAsync();
+
+
+    }
+
+    private async Task LoadCountriesAsync()
+    {
+        try
+        {
+            isLloading = true;
+            var client = new RestClient(ClsAPI.baseurl);
+            var request = new RestRequest(ClsAPI.country, Method.GET);
+            request.AddHeader("Authorization", "Bearer ADL145454131isHZDevElopEdApp8764434DFADSJM2fd51s");
+
+            var response = await client.ExecuteAsync(request);
+            if (response.IsSuccessful && !string.IsNullOrEmpty(response.Content))
+            {
+                countries = JsonConvert.DeserializeObject<List<country>>(response.Content);
+            }
+        }
+        finally
+        {
+            isLloading = false;
+        }    
+    }
+
+
+    private void OncountryChanged(ChangeEventArgs e)
+    {
+        selectedCountries = e.Value?.ToString();
+
+        if (!string.IsNullOrEmpty(selectedCountries))
+        {
+            var selectedCountry = countries.FirstOrDefault(c => c.Country == selectedCountries);
+            if (selectedCountry != null)
+            {
+                selectedZone = selectedCountry.Zone;
+                selectedTimeZone = selectedCountry.TimeZone;
+            }
+        }
+    }
+
+    private async Task SearchPlaces()
+    {
+        if (string.IsNullOrWhiteSpace(placeSearch) || placeSearch.Length < 2 || string.IsNullOrEmpty(selectedCountries))
+        {
+            PlacesInfo.Clear();
+            return;
+        }
+
+        try
+        {
+            isLoading = true;          // Loader ON
+            StateHasChanged();         // UI refresh
+
+            var client = new RestClient();
+            var request = new RestRequest($"{ClsAPI.baseurl}/atlas/find", Method.GET);
+            request.AddHeader("Authorization", "Bearer ADL145454131isHZDevElopEdApp8764434DFADSJM2fd51s");
+            request.AddParameter("placename", Uri.EscapeDataString(placeSearch));
+            request.AddParameter("country", Uri.EscapeDataString(selectedCountries));
+
+            var response = await client.ExecuteAsync(request);
+
+            if (response.IsSuccessful && !string.IsNullOrEmpty(response.Content))
+            {
+                PlacesInfo = JsonConvert.DeserializeObject<List<places>>(response.Content) ?? new List<places>();
+            }
+            else
+            {
+                PlacesInfo.Clear();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            PlacesInfo.Clear();
+        }
+        finally
+        {
+            isLoading = false;         // Loader OFF
+            StateHasChanged();         // UI refresh
+        }
+    }
+
+
+    private void OnPlaceSelected(places place)
+    {
+        if (place == null) return;
+
+        selectedPlace = place.placename;
+        placeSearch = place.placename;
+
+        selectedState = place.state ?? "";
+        selectedLat = place.latitude?.ToString() ?? "";
+        selectedLong = place.longitude?.ToString() ?? "";
+
+
+        PlacesInfo.Clear();
+    }
+
+    public void SaveForm()
+    {
+        formDetails.Name = userName;
+        formDetails.Gender = userGender;
+        formDetails.DateOfBirth = dobDay;
+        formDetails.MonthOfBirth = dobMonth;
+        formDetails.YearOfBirth = dobYear;
+        formDetails.HourOfBirth = birthHour;
+        formDetails.MinOfBirth = birthMin;
+        formDetails.SecOfBirth = birthSec;
+        formDetails.selectedState = selectedState;
+        formDetails.selectedLat = selectedLat;
+        formDetails.selectedLong = selectedLong;
+        formDetails.selectedZone = selectedZone;
+        formDetails.selectedTimeZone = selectedTimeZone;
+        formDetails.selectedPlace = selectedPlace;
+        formDetails.selectedCountry = selectedCountries;
+        formDetails.hr = hr;
+        formDetails.min = min;
+    }
+
+}

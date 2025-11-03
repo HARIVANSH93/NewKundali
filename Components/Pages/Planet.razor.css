@@ -1,0 +1,168 @@
+﻿.planet-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Header */
+.header-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.main-title {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Section Cards */
+.section-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 2px solid #8B4513;
+    position: relative;
+}
+
+    .section-card::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: -6px;
+        right: -6px;
+        bottom: -6px;
+        border: 2px solid #D4AF37;
+        border-radius: 12px;
+        z-index: -1;
+    }
+
+.section-title {
+    color: #34495e;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 8px;
+}
+
+/* Divider */
+.section-divider {
+    border: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, #3498db, transparent);
+    margin: 30px 0;
+}
+
+/* Chart Grid */
+.chart-grid {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.chart-column {
+    flex: 1;
+    min-width: 120px;
+}
+
+.chart-item {
+    background: #ecf0f1;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #bdc3c7;
+    transition: all 0.3s ease;
+}
+
+    .chart-item:hover {
+        background: #d5dbdb;
+        transform: translateY(-2px);
+    }
+
+.chart-label {
+    display: block;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.chart-value {
+    display: block;
+    font-size: 1.5rem;
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+/* Table Styles */
+.table-container {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.planet-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+    .planet-table th {
+        background: #34495e;
+        color: white;
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 600;
+        border: 1px solid #2c3e50;
+    }
+
+    .planet-table td {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        color: #2c3e50;
+    }
+
+    .planet-table tr:nth-child(even) {
+        background: #f8f9fa;
+    }
+
+    .planet-table tr:hover {
+        background: #e8f4f8;
+    }
+
+/* Legend Chart Specific */
+.legend-chart h3 {
+    color: #16a085;
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .planet-container {
+        padding: 10px;
+    }
+
+    .chart-grid {
+        flex-direction: column;
+    }
+
+    .chart-column {
+        min-width: 100%;
+    }
+
+    .planet-table {
+        font-size: 0.9rem;
+    }
+
+        .planet-table th,
+        .planet-table td {
+            padding: 8px 10px;
+        }
